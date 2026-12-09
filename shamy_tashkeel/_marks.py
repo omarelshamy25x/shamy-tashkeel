@@ -9,6 +9,7 @@ This module names the marks, removes them, counts them, and puts them in canonic
 
 from __future__ import annotations
 
+import numbers
 import unicodedata
 
 #: The eight marks every Arabic reader knows, by the name used in the grammar books.
@@ -120,6 +121,15 @@ def vowelisation(text: str) -> float:
 
 def is_vowelised(text: str, threshold: float = 0.3) -> bool:
     """True when enough of ``text`` carries marks to call it vocalised."""
+    if isinstance(threshold, bool) or not isinstance(threshold, numbers.Real):
+        raise TypeError(
+            "is_vowelised() expects threshold to be a real number, got %s"
+            % type(threshold).__name__
+        )
+    if not (0 < threshold <= 1):
+        raise ValueError(
+            "is_vowelised() expects threshold to be in (0, 1], got %r" % (threshold,)
+        )
     return vowelisation(text) >= threshold
 
 

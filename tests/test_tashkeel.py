@@ -160,6 +160,25 @@ def test_is_vowelised_uses_a_threshold():
     assert not is_vowelised(BARE)
 
 
+@pytest.mark.parametrize("bad", [-5, -0.1, 0, 0.0, 1.1, 2, 10, float("nan"), float("inf"), float("-inf")])
+def test_is_vowelised_rejects_an_out_of_range_threshold(bad):
+    with pytest.raises(ValueError, match=r"is_vowelised.*threshold"):
+        is_vowelised(BARE, bad)
+
+
+@pytest.mark.parametrize("bad", ["0.3", None, [0.3], True, False])
+def test_is_vowelised_rejects_a_non_number_threshold(bad):
+    with pytest.raises(TypeError, match=r"is_vowelised.*threshold"):
+        is_vowelised(VOCALISED, bad)
+
+
+def test_is_vowelised_valid_boundary_thresholds():
+    assert is_vowelised(BARE, 1.0) is False
+    assert is_vowelised(VOCALISED, 1.0) is True
+    assert is_vowelised(BARE, 0.001) is False
+    assert is_vowelised(VOCALISED, 0.001) is True
+
+
 def test_describe_summarises_the_marks():
     summary = describe(VOCALISED)
     assert summary["letters"] == 4
