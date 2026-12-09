@@ -24,6 +24,9 @@ VOWELS = {
     "\u064c": "dammatan",
 }
 
+#: Short vowels and tanween used to measure vowel coverage, without sukun or shadda.
+_SHORT_VOWELS = frozenset("\u064b\u064c\u064d\u064e\u064f\u0650")
+
 #: The superscript alef, which is a vowel mark but stands for a letter.
 DAGGER_ALEF = "\u0670"
 
@@ -57,7 +60,9 @@ def _require_str(value, name: str) -> None:
 
 def _is_arabic_letter(char: str) -> bool:
     code = ord(char)
-    return 0x0621 <= code <= 0x064A or 0x066E <= code <= 0x06D3 or 0x06FA <= code <= 0x06FC
+    return char not in _NAME_BY_CHAR and (
+        0x0621 <= code <= 0x064A or 0x066E <= code <= 0x06D3 or 0x06FA <= code <= 0x06FC
+    )
 
 
 def has_marks(text: str) -> bool:
@@ -105,22 +110,31 @@ def dagger_alef_to_alef(text: str) -> str:
 
 
 def vowelisation(text: str) -> float:
-    """The share of Arabic letters in ``text`` that carry a mark, from 0 to 1.
+    """The share of Arabic letters carrying a short vowel or tanween, from 0 to 1.
 
-    A bare text scores 0, a fully vocalised one approaches 1 (the shadda adds a second mark to
-    the same letter, so the ratio can pass 1 in theory; it is capped here). This is the number
-    to look at before deciding whether a text is vocalised at all.
+    Each letter counts at most once. Sukun, shadda, dagger alef, Quranic annotations and
+    tatweel remain in the mark statistics but do not count as vowels or letters here.
+    Marks without a preceding Arabic letter do not contribute to the ratio.
     """
     _require_str(text, "vowelisation")
-    letters = sum(1 for char in text if _is_arabic_letter(char))
-    if not letters:
-        return 0.0
-    marks = sum(1 for char in text if char in VOWELS)
-    return min(1.0, marks / letters)
+    letters = 0
+    vowelled = 0
+    needs_vowel = False
+    for char in text:
+        if _is_arabic_letter(char):
+            letters += 1
+            needs_vowel = True
+        elif char in _SHORT_VOWELS:
+            if needs_vowel:
+                vowelled += 1
+                needs_vowel = False
+        elif char not in _NAME_BY_CHAR and not unicodedata.combining(char):
+            needs_vowel = False
+    return vowelled / letters if letters else 0.0
 
 
 def is_vowelised(text: str, threshold: float = 0.3) -> bool:
-    """True when enough of ``text`` carries marks to call it vocalised."""
+    """True when the share of vowelled Arabic letters reaches ``threshold``."""
     if isinstance(threshold, bool) or not isinstance(threshold, numbers.Real):
         raise TypeError(
             "is_vowelised() expects threshold to be a real number, got %s"

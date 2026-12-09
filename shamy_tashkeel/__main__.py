@@ -34,7 +34,7 @@ def main(argv=None) -> int:
     parser.add_argument("text", nargs="*", help="text to work on; reads standard input when empty")
     parser.add_argument("--count", action="store_true", help="count the marks by name")
     parser.add_argument("--describe", action="store_true", help="print a summary as JSON")
-    parser.add_argument("--vowelisation", action="store_true", help="print the share of letters that carry a mark")
+    parser.add_argument("--vowelisation", action="store_true", help="print the share of Arabic letters carrying a short vowel or tanween")
     parser.add_argument("--dagger", action="store_true", help="write the superscript alef out as a full alef")
     parser.add_argument("--shadda-first", action="store_true", help="put the shadda before its vowel")
     parser.add_argument("--canonical", action="store_true", help="put the marks in Unicode canonical order")

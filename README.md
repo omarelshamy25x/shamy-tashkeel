@@ -22,7 +22,7 @@ of the text carried marks, which is what this library is for.
 >>> count_marks("مُحَمَّد")
 {'damma': 1, 'fatha': 2, 'shadda': 1}
 >>> vowelisation("مُحَمَّد")
-1.0
+0.75
 ```
 
 Pure Python, no dependencies, no network. Python 3.8 and up.
@@ -46,9 +46,13 @@ narrow it: `quranic=False`, `tatweel=False`, `dagger_alef=False`.
 `count_marks(text)` returns a dict of mark name to count, so a decision about them is made with
 numbers instead of a guess. `has_marks(text)` answers the yes/no.
 
-`vowelisation(text)` is the share of Arabic letters carrying a mark, from 0 to 1, and
-`is_vowelised(text, threshold=0.3)` turns it into a decision. `describe(text)` returns the whole
-summary as one dict.
+`vowelisation(text)` is the share of Arabic letters carrying at least one short vowel or
+tanween, from 0 to 1. Each letter counts once, even with multiple marks. Sukun, shadda,
+dagger alef, Quranic annotations and tatweel do not increase the ratio, but `count_marks()`
+and `describe()` still count them by name. Orphan marks do not count as vowelled letters.
+`is_vowelised(text, threshold=0.3)` turns the ratio into a decision. The default stays at
+0.3; callers with a tuned threshold should re-check it against the corrected letter-based
+score. `describe(text)` returns the whole summary as one dict.
 
 `canonical(text)` puts the marks in Unicode's canonical order with NFC. Two keyboards can write
 the same word with the shadda before or after its vowel; after `canonical` the two compare

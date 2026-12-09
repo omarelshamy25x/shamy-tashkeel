@@ -8,7 +8,7 @@ processing starts by removing them and keeping a count so the decision stays vis
     >>> strip_marks("\u0645\u064f\u062d\u064e\u0645\u064e\u0651\u062f")
     'محمد'
     >>> vowelisation("\u0645\u064f\u062d\u064e\u0645\u064e\u0651\u062f")
-    1.0
+    0.75
 """
 
 from __future__ import annotations
