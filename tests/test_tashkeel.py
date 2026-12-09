@@ -143,7 +143,51 @@ def test_counting_rejects_a_non_string():
 
 
 def test_a_fully_vocalised_word_scores_one():
-    assert vowelisation(VOCALISED) == 1.0
+    assert vowelisation(VOCALISED + "\u064c") == 1.0
+
+
+@pytest.mark.parametrize(
+    "text, expected, vocalised",
+    [
+        ("دْ", 0.0, False),
+        ("دّ", 0.0, False),
+        ("دَّرْس", 1 / 3, True),
+        ("كِتَابْ", 0.5, True),
+        ("دَرسه", 0.25, False),
+        ("دََرس", 1 / 3, True),
+        ("دٰ", 0.0, False),
+        ("د\u06e1", 0.0, False),
+        ("دـ", 0.0, False),
+        ("َدرس", 0.0, False),
+        ("د َرس", 0.0, False),
+        ("aَدرس", 0.0, False),
+    ],
+)
+def test_vowelisation_counts_letters_with_vowels(text, expected, vocalised):
+    assert vowelisation(text) == pytest.approx(expected)
+    assert is_vowelised(text) is vocalised
+
+
+@pytest.mark.parametrize("vowel", "\u064b\u064c\u064d\u064e\u064f\u0650")
+def test_each_short_vowel_and_tanween_marks_its_letter(vowel):
+    assert vowelisation("د" + vowel) == 1.0
+
+
+def test_mark_order_does_not_change_vowelisation():
+    assert vowelisation(VOCALISED) == 0.75
+    assert vowelisation(canonical(VOCALISED)) == 0.75
+    assert vowelisation(shadda_first(VOCALISED)) == 0.75
+
+
+def test_non_vowels_stay_in_the_mark_statistics():
+    text = "د\u0652\u0651\u0670\u06e1\u0640"
+    counts = {"sukun": 1, "shadda": 1, "dagger-alef": 1, "quranic": 1, "tatweel": 1}
+    assert count_marks(text) == counts
+    summary = describe(text)
+    assert summary["by_name"] == counts
+    assert summary["marks"] == 5
+    assert summary["letters"] == 1
+    assert summary["vowelisation"] == 0.0
 
 
 def test_a_bare_word_scores_zero():
@@ -174,7 +218,8 @@ def test_is_vowelised_rejects_a_non_number_threshold(bad):
 
 def test_is_vowelised_valid_boundary_thresholds():
     assert is_vowelised(BARE, 1.0) is False
-    assert is_vowelised(VOCALISED, 1.0) is True
+    assert is_vowelised(VOCALISED, 1.0) is False
+    assert is_vowelised(VOCALISED + "\u064c", 1.0) is True
     assert is_vowelised(BARE, 0.001) is False
     assert is_vowelised(VOCALISED, 0.001) is True
 
@@ -184,7 +229,7 @@ def test_describe_summarises_the_marks():
     assert summary["letters"] == 4
     assert summary["marks"] == 4
     assert summary["has_marks"] is True
-    assert summary["vowelisation"] == 1.0
+    assert summary["vowelisation"] == 0.75
     assert summary["by_name"]["shadda"] == 1
 
 
@@ -253,7 +298,7 @@ def test_the_cli_describes():
 
 def test_the_cli_prints_the_vowelisation():
     out = _run([sys.executable, "-m", "shamy_tashkeel", "--vowelisation", VOCALISED], capture_output=True, check=True)
-    assert out.stdout.strip() == "1.000"
+    assert out.stdout.strip() == "0.750"
 
 
 def test_the_cli_reads_standard_input():

@@ -4,6 +4,11 @@
 
 ### Fixed
 
+- `vowelisation` counts Arabic letters carrying a short vowel or tanween once each, instead
+  of counting every mark. Sukun, shadda, dagger alef, Quranic marks and tatweel stay in the
+  mark statistics without inflating the ratio or the letter count. Orphan marks are ignored
+  by the ratio. The default `is_vowelised` threshold stays at 0.3; tuned thresholds should be
+  re-checked against the corrected score.
 - `strip_marks` normalises to NFC before it strips, so a decomposed alef with a madda above
   (`U+0627 U+0653`) keeps its letter instead of collapsing to a bare alef.
 
