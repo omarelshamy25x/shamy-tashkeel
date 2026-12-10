@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Changed
+
+- `strip_marks` refuses a `quranic`, `tatweel` or `dagger_alef` flag that is not a real bool
+  with a `TypeError` naming the flag, instead of reading `"no"` or `1` by truthiness. This
+  breaks a call that passed `0`, `1` or a `numpy.bool_`: pass `bool(value)` instead.
+- `has_marks` and `dagger_alef_to_alef` raise the module's `TypeError` for a non-string.
+  `has_marks` used to accept any iterable of characters, such as a list.
+
 ### Fixed
 
 - `vowelisation` counts Arabic letters carrying a short vowel or tanween once each, instead

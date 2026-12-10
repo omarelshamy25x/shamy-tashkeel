@@ -41,7 +41,8 @@ The other libraries in this family: shamy-arabic-nlp (normalization and Arabizi)
 
 `strip_marks(text)` removes the short vowels, the tanween, the sukun, the shadda, the Quranic
 annotation marks, the tatweel and the superscript alef, and keeps every letter. Three flags
-narrow it: `quranic=False`, `tatweel=False`, `dagger_alef=False`.
+narrow it: `quranic=False`, `tatweel=False`, `dagger_alef=False`. Each flag must be a real
+`True` or `False`; anything else, such as the string `"no"` or the number `1`, raises `TypeError`.
 
 `count_marks(text)` returns a dict of mark name to count, so a decision about them is made with
 numbers instead of a guess. `has_marks(text)` answers the yes/no.

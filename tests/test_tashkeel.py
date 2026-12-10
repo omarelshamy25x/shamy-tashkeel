@@ -102,6 +102,29 @@ def test_stripping_rejects_a_non_string():
         strip_marks(42)
 
 
+@pytest.mark.parametrize("flag", ["quranic", "tatweel", "dagger_alef"])
+@pytest.mark.parametrize("value", ["no", "false", 0, 1, None])
+def test_a_flag_that_is_not_a_bool_is_refused(flag, value):
+    with pytest.raises(TypeError, match=r"strip_marks\(\) expects %s to be a bool" % flag):
+        strip_marks("\u0647\u0670\u0630\u0627", **{flag: value})
+
+
+@pytest.mark.parametrize("flag", ["quranic", "tatweel", "dagger_alef"])
+def test_true_and_false_keep_their_meaning(flag):
+    text = "\u0647\u0670\u0630\u0627\u0640\u062f\u06e1"
+    assert strip_marks(text, **{flag: True}) == strip_marks(text)
+    kept = strip_marks(text, **{flag: False})
+    char = {"quranic": "\u06e1", "tatweel": "\u0640", "dagger_alef": "\u0670"}[flag]
+    assert char in kept
+    assert char not in strip_marks(text)
+
+
+@pytest.mark.parametrize("func", [has_marks, dagger_alef_to_alef])
+def test_has_marks_and_dagger_alef_to_alef_reject_a_non_string(func):
+    with pytest.raises(TypeError, match=r"%s\(\) expects a str, got NoneType" % func.__name__):
+        func(None)
+
+
 @pytest.mark.parametrize("bad", [None, 5, b"x"])
 def test_canonical_rejects_a_non_string(bad):
     with pytest.raises(TypeError, match="canonical"):
@@ -304,3 +327,13 @@ def test_the_cli_prints_the_vowelisation():
 def test_the_cli_reads_standard_input():
     out = _run([sys.executable, "-m", "shamy_tashkeel"], input=VOCALISED + "\n", capture_output=True, check=True)
     assert out.stdout.strip() == BARE
+
+
+def test_a_flag_from_another_library_is_named_with_its_module():
+    class bool_:  # stands in for numpy.bool_, whose __name__ is also "bool" in numpy 2
+        pass
+
+    bool_.__module__ = "numpy"
+    bool_.__qualname__ = "bool_"
+    with pytest.raises(TypeError, match=r"got numpy\.bool_"):
+        strip_marks("بَ", quranic=bool_())
