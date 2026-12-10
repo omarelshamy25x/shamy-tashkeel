@@ -58,6 +58,16 @@ def _require_str(value, name: str) -> None:
         raise TypeError("%s() expects a str, got %s" % (name, type(value).__name__))
 
 
+def _require_bool(value, func: str, name: str) -> None:
+    # A flag that is not a real bool is refused rather than read by its truthiness: "no",
+    # "false" and 1 from a config file would otherwise all mean yes.
+    if not isinstance(value, bool):
+        kind = type(value)
+        # numpy.bool_ is also called "bool", so name its module to keep the message readable.
+        shown = kind.__name__ if kind.__module__ == "builtins" else "%s.%s" % (kind.__module__, kind.__qualname__)
+        raise TypeError("%s() expects %s to be a bool, got %s" % (func, name, shown))
+
+
 def _is_arabic_letter(char: str) -> bool:
     code = ord(char)
     return char not in _NAME_BY_CHAR and (
@@ -67,6 +77,7 @@ def _is_arabic_letter(char: str) -> bool:
 
 def has_marks(text: str) -> bool:
     """True when ``text`` carries at least one mark, of any kind."""
+    _require_str(text, "has_marks")
     return any(char in _NAME_BY_CHAR for char in text)
 
 
@@ -93,6 +104,9 @@ def strip_marks(text: str, quranic: bool = True, tatweel: bool = True, dagger_al
     in form but a letter in sound. Letters are never touched.
     """
     _require_str(text, "strip_marks")
+    _require_bool(quranic, "strip_marks", "quranic")
+    _require_bool(tatweel, "strip_marks", "tatweel")
+    _require_bool(dagger_alef, "strip_marks", "dagger_alef")
     drop = set(VOWELS)
     if quranic:
         drop.update(QURANIC)
@@ -106,6 +120,7 @@ def strip_marks(text: str, quranic: bool = True, tatweel: bool = True, dagger_al
 
 def dagger_alef_to_alef(text: str) -> str:
     """Write the superscript alef out as a full alef, which is how it is pronounced."""
+    _require_str(text, "dagger_alef_to_alef")
     return text.replace(DAGGER_ALEF, "\u0627")
 
 
